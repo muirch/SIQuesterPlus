@@ -18,3 +18,20 @@ export { upgradeQuestion } from './upgrade/upgradeQuestion.js';
 export type { Atom, LegacyQuestion } from './upgrade/legacy.js';
 export { SiqContainer, CONTENT_XML_ENTRY, type SiqEntryInfo } from './zip/container.js';
 export { writeZip, ZIP_METHOD_STORE, type SaveEntry, type SaveEntrySource } from './zip/writer.js';
+export {
+  addFile,
+  closeDocument,
+  createDocument,
+  ensureFileHashes,
+  getFile,
+  listFiles,
+  MEDIA_COLLECTIONS,
+  openDocument,
+  removeFile,
+  renameFile,
+  saveDocument,
+  saveDocumentToBlob,
+  type MediaCollection,
+  type SiqDocument,
+} from './document/document.js';
+export { sha256HexUpper, fileHashKey } from './document/hashes.js';
