@@ -1,0 +1,5 @@
+si/
+dist/
+coverage/
+pnpm-lock.yaml
+packages/core/test/fixtures/
