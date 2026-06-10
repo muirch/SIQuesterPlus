@@ -11,10 +11,10 @@ Legend: **[M1]** core lib · **[M2]** CLI · **[M3]** web editor MVP · **[M4]**
 
 ## Document lifecycle
 
-- [ ] Create package (name, author) with correct v5 defaults **[M1]**
+- [x] Create package (name, author) with correct v5 defaults **[M1]**
 - [ ] New-package templates: Classic (rounds×themes×questions + final), Custom sizes, Empty **[M3]**
-- [ ] Open `.siq` (v5 and v4 with auto-upgrade) **[M1]**
-- [ ] Save / Save As, preserving unknown entries and media bytes **[M1]**
+- [x] Open `.siq` (v5 and v4 with auto-upgrade) **[M1]**
+- [x] Save / Save As, preserving unknown entries and media bytes **[M1]**
 - [ ] Autosave + crash recovery **[M3]** _(ext: IndexedDB, survives tab kill)_
 - [ ] Recent files list **[M3]**
 - [ ] Package templates (save current as template) **[M7]**

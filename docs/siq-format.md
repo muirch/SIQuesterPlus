@@ -13,16 +13,16 @@ Verified against upstream commit `87fb6563` and the binary fixtures in
 
 A `.siq` file is a ZIP archive:
 
-| Entry                                    | Required | Notes                                                                                                                  |
-| ---------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `content.xml`                            | yes      | The package document (§2). Deflate-compressed (`CompressionLevel.Optimal`)                                             |
-| `quality.marker`                         | no       | Zero-byte entry; presence = package declares quality control (`SIDocument.cs`)                                         |
-| `Images/<name>`                          | no       | Image files                                                                                                            |
-| `Audio/<name>`                           | no       | Audio files                                                                                                            |
-| `Video/<name>`                           | no       | Video files                                                                                                            |
-| `Html/<name>`                            | no       | HTML files                                                                                                             |
-| `Texts/authors.xml`, `Texts/sources.xml` | legacy   | v4 author/source lists; merged into `<global>` on load (`SIDocument.Upgrade`)                                          |
-| `[Content_Types].xml`                    | legacy   | Written by very old versions; current code never reads or writes it — tolerate on read, preserve on save, never create |
+| Entry                                    | Required | Notes                                                                                                                                                                                                 |
+| ---------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content.xml`                            | yes      | The package document (§2). Deflate-compressed (`CompressionLevel.Optimal`)                                                                                                                            |
+| `quality.marker`                         | no       | Zero-byte entry; presence = package declares quality control (`SIDocument.cs`)                                                                                                                        |
+| `Images/<name>`                          | no       | Image files                                                                                                                                                                                           |
+| `Audio/<name>`                           | no       | Audio files                                                                                                                                                                                           |
+| `Video/<name>`                           | no       | Video files                                                                                                                                                                                           |
+| `Html/<name>`                            | no       | HTML files                                                                                                                                                                                            |
+| `Texts/authors.xml`, `Texts/sources.xml` | legacy   | v4 author/source lists; merged into `<global>` on load (`SIDocument.Upgrade`). We drop them on save once merged — the C# code leaves them in place and re-merges (duplicates) on every load (ADR-009) |
+| `[Content_Types].xml`                    | legacy   | Written by very old versions; current code never reads or writes it — tolerate on read, preserve on save, never create                                                                                |
 
 Unknown entries must be preserved on save (third-party tools may store data in packages).
 
@@ -65,7 +65,12 @@ Verified by hex dump of `SIGameTestNew.siq`:
 - `version="5"` — written via `double.ToString()`, so no trailing `.0`
   (`Package.cs:406`).
 - .NET `XmlWriter` escaping: `& < >` in text; additionally `"` and `\n → &#xA;`,
-  `\r → &#xD;`, `\t → &#x9;` in attribute values; `\r → &#xD;` in text nodes.
+  `\r → &#xD;`, `\t → &#x9;` in attribute values.
+- **Text-node newlines re-emit as literal `\r\n`** (`NewLineHandling.Replace`,
+  the `XmlWriter.Create(stream)` default) — verified by hex dump of
+  `SIGameTestNew.siq` (`0D 0A` bytes, no `&#xD;` entities in text). Conforming
+  readers normalize `\r\n`/`\r` → `\n` on parse, so the model holds `\n` and the
+  writer replaces `\r\n|\r|\n → \r\n` on emit.
 
 ## 3. Object model and serialization rules
 
@@ -107,10 +112,15 @@ Read-preserve unknown attributes; we set `generator` on packages we create.
 
 - Attributes: `price` (always; `-1` = invalid/empty question), `type` (omit when `""`).
 - Children in write order: `info`, `script` (rare, custom types), `params`
-  (omit when empty), `right` (**always written**), `wrong` (omit when empty).
-- `right`/`wrong` contain `<answer>` elements. On read, a question with zero right
-  answers gets one empty `""` right answer appended (`Question.cs:218-221`) — this
-  makes some v4 documents non-byte-stable by design (see §6).
+  (**always written, even when empty** → `<params />`; `Question.cs:244-249` has
+  no emptiness check), `right` (**always written**; empty → `<right />`),
+  `wrong` (omit when empty).
+- `right`/`wrong` contain `<answer>` elements. Note: the `Right.Add("")` fallback
+  for zero right answers (`Question.cs:218-221`) is **dead code** — the
+  `</question>` end-element handler returns first (`Question.cs:208-214`), so a
+  `<right />` question keeps zero answers. Verified by the v5 golden fixture,
+  which contains `<question price="-1"><params /><right /></question>` and
+  re-emits byte-identically.
 - Question type names (`Core/QuestionTypes.cs`): `""` (default for round), `simple`,
   `withButton` (reserved), `stake`, `stakeAll`, `secret`, `secretPublicPrice`,
   `secretNoQuestion`, `noRisk`, `forYourself` (reserved), `forAll`.
@@ -223,8 +233,8 @@ Applied automatically on load when `version < 5`:
 1. **v5 golden**: `SIGameTestNew.siq` content.xml re-emits **byte-identical**.
 2. **Semantic round-trip**: read → write → re-read → deep-equal, all fixtures.
 3. **Idempotence**: after one write, further read/write cycles are byte-stable.
-4. v4 fixtures are _not_ byte-stable by design (upgrade rewrites them; §5, §3.3) —
-   they get semantic + structural-diff oracles instead.
+4. v4 fixtures are _not_ byte-stable by design (the upgrade rewrites them; §5) —
+   they get semantic + structural oracles instead.
 5. Entry names, media bytes, and unknown entries survive save unchanged.
 
 ## 7. Known upstream XSD bugs (`siq_5.xsd`)
