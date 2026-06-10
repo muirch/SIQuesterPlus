@@ -2,6 +2,32 @@
 
 Newest first. An ADR is changed by adding a superseding entry, not by editing history.
 
+## ADR-009 — Merged legacy `Texts/` entries are dropped on save
+
+**Decision.** `Texts/authors.xml` and `Texts/sources.xml` are merged into
+`<global>` on load (per `SIDocument.Upgrade`) and the consumed zip entries are
+**not** copied back on save. All other non-model entries (e.g.
+`[Content_Types].xml`) are preserved verbatim.
+
+**Why.** The C# implementation leaves the Texts entries in the archive after
+merging, so every subsequent load appends the same authors/sources to
+`<global>` again — data duplicates on each load/save cycle (confirmed in
+`SIDocument.Upgrade` + `SaveCore`; `_authors` is cleared by the merge, so the
+entries are neither rewritten nor deleted). Dropping the consumed entries keeps
+saves idempotent; the C# loader tolerates their absence.
+
+## ADR-008 — The reader never truncates; limits are enforced by `validate`
+
+**Decision.** Our content.xml reader ignores `PackageLimits` (the C# readers
+optionally truncate collections and text to server limits while parsing).
+Limit overruns are reported as warnings by `validatePackage` instead.
+
+**Why.** Read-truncation is a game-server concern (defense against hostile
+packages), not an editor's: silently dropping a user's 31st question on open
+would lose data. The editor must read everything the format allows and _warn_
+where servers would cut; the limits themselves stay codified in
+`model/limits.ts` (ported from `Models/PackageLimits.cs`).
+
 ## ADR-007 — Model as plain data + module functions
 
 **Decision.** The package model consists of plain mutable interfaces (POJOs, `Map`
