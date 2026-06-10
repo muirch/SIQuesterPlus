@@ -82,7 +82,7 @@ export interface Question {
   info: Info;
   script?: Script;
   parameters: StepParameters;
-  /** Right answers; never empty after read (an empty `''` answer is appended). */
+  /** Right answers; may be empty (serialized as `<right />`). */
   right: string[];
   wrong: string[];
 }
@@ -103,24 +103,27 @@ export interface Round {
   themes: Theme[];
 }
 
-/** A registered package author (AuthorInfo.cs). */
+/**
+ * A registered package author (AuthorInfo.cs). The C# writer emits all five
+ * fields unconditionally, so absent fields normalize to `''` on read.
+ */
 export interface AuthorInfo {
   id: string;
-  name?: string;
-  secondName?: string;
-  surname?: string;
-  country?: string;
-  city?: string;
+  name: string;
+  secondName: string;
+  surname: string;
+  country: string;
+  city: string;
 }
 
-/** A registered package source (SourceInfo.cs). */
+/** A registered package source (SourceInfo.cs). Fields normalize like AuthorInfo. */
 export interface SourceInfo {
   id: string;
-  author?: string;
-  title?: string;
+  author: string;
+  title: string;
   year: number;
-  publish?: string;
-  city?: string;
+  publish: string;
+  city: string;
 }
 
 /** Global authors/sources registry (GlobalData.cs, v5+). */

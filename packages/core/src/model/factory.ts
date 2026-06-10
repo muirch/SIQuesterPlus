@@ -11,12 +11,14 @@ import {
   SIQ_VERSION,
 } from './constants.js';
 import type {
+  AuthorInfo,
   ContentItem,
   GlobalData,
   Info,
   Question,
   Round,
   SiqPackage,
+  SourceInfo,
   StepParameter,
   Theme,
 } from './types.js';
@@ -27,6 +29,14 @@ export function createInfo(): Info {
 
 export function createGlobalData(): GlobalData {
   return { authors: [], sources: [] };
+}
+
+export function createAuthorInfo(id: string): AuthorInfo {
+  return { id, name: '', secondName: '', surname: '', country: '', city: '' };
+}
+
+export function createSourceInfo(id: string): SourceInfo {
+  return { id, author: '', title: '', year: 0, publish: '', city: '' };
 }
 
 /** Identifier of this implementation, written to the `generator` package attribute. */

@@ -4,3 +4,15 @@ export * from './model/limits.js';
 export * from './model/types.js';
 export * from './model/factory.js';
 export { parseNumberSet, formatNumberSet } from './model/numberSet.js';
+export { parseDuration, formatDuration } from './xml/duration.js';
+export { writeContentXml } from './xml/writeContentXml.js';
+export {
+  readContentXml,
+  UnsupportedPackageVersionError,
+  type ReadContentXmlOptions,
+  type ReadContentXmlResult,
+} from './xml/readContentXml.js';
+export { readAuthorsXml, readSourcesXml } from './xml/readTextsXml.js';
+export { upgradePackage, mergeTextsIntoGlobal } from './upgrade/upgradePackage.js';
+export { upgradeQuestion } from './upgrade/upgradeQuestion.js';
+export type { Atom, LegacyQuestion } from './upgrade/legacy.js';

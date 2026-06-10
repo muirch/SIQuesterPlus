@@ -89,11 +89,11 @@ function writeGlobalAuthors(w: XmlWriter, authors: AuthorInfo[]): void {
   for (const author of authors) {
     w.startElement('Author');
     w.attribute('id', author.id);
-    w.elementString('Name', author.name ?? '');
-    w.elementString('SecondName', author.secondName ?? '');
-    w.elementString('Surname', author.surname ?? '');
-    w.elementString('Country', author.country ?? '');
-    w.elementString('City', author.city ?? '');
+    w.elementString('Name', author.name);
+    w.elementString('SecondName', author.secondName);
+    w.elementString('Surname', author.surname);
+    w.elementString('Country', author.country);
+    w.elementString('City', author.city);
     w.endElement();
   }
 
@@ -107,11 +107,11 @@ function writeGlobalSources(w: XmlWriter, sources: SourceInfo[]): void {
   for (const source of sources) {
     w.startElement('Source');
     w.attribute('id', source.id);
-    w.elementString('Author', source.author ?? '');
-    w.elementString('Title', source.title ?? '');
+    w.elementString('Author', source.author);
+    w.elementString('Title', source.title);
     w.elementString('Year', String(source.year));
-    w.elementString('Publish', source.publish ?? '');
-    w.elementString('City', source.city ?? '');
+    w.elementString('Publish', source.publish);
+    w.elementString('City', source.city);
     w.endElement();
   }
 
