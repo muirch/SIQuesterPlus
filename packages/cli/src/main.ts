@@ -7,11 +7,13 @@
 import { Command, CommanderError } from 'commander';
 
 import { CliError } from './errors.js';
-import { createTranslator, detectLanguage, type Translator } from './i18n.js';
+import { registerNewCommand } from './commands/new.js';
+import { createTranslator, detectLanguage, type Language, type Translator } from './i18n.js';
 import { errLine, EXIT_FAILURE, EXIT_OK, EXIT_USAGE, processIo, type CliIo } from './io.js';
 
 export interface CliContext {
   t: Translator;
+  lang: Language;
   io: CliIo;
   /** Set by commands that finish without throwing but must exit non-zero. */
   exitCode: number;
@@ -38,6 +40,8 @@ export function buildProgram(ctx: CliContext): Command {
       },
     });
 
+  registerNewCommand(program, ctx);
+
   return program;
 }
 
@@ -46,8 +50,9 @@ export async function runCli(
   io: CliIo = processIo(),
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<number> {
-  const t = await createTranslator(detectLanguage(argv, env));
-  const ctx: CliContext = { t, io, exitCode: EXIT_OK };
+  const lang = detectLanguage(argv, env);
+  const t = await createTranslator(lang);
+  const ctx: CliContext = { t, lang, io, exitCode: EXIT_OK };
   const program = buildProgram(ctx);
 
   try {
