@@ -1,0 +1,36 @@
+{
+  "name": "@siquesterplus/cli",
+  "version": "0.1.0",
+  "description": "Command-line tool for SIGame .siq packages",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "siq": "./bin/siq.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/main.d.ts",
+      "default": "./dist/main.js"
+    }
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@siquesterplus/core": "workspace:*",
+    "commander": "^14.0.0",
+    "i18next": "^25.0.0",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "typescript": "^5.5.0",
+    "vitest": "^3.0.0"
+  }
+}
