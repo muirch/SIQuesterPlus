@@ -16,3 +16,5 @@ export { readAuthorsXml, readSourcesXml } from './xml/readTextsXml.js';
 export { upgradePackage, mergeTextsIntoGlobal } from './upgrade/upgradePackage.js';
 export { upgradeQuestion } from './upgrade/upgradeQuestion.js';
 export type { Atom, LegacyQuestion } from './upgrade/legacy.js';
+export { SiqContainer, CONTENT_XML_ENTRY, type SiqEntryInfo } from './zip/container.js';
+export { writeZip, ZIP_METHOD_STORE, type SaveEntry, type SaveEntrySource } from './zip/writer.js';
