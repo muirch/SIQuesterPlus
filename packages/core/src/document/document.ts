@@ -277,6 +277,51 @@ function removeFileKeepHash(doc: SiqDocument, collection: MediaCollection, name:
   }
 }
 
+/** True when the file exists (pending or in the source, dual lookup included). */
+export function hasMediaFile(doc: SiqDocument, collection: MediaCollection, name: string): boolean {
+  if (doc.overlay.added.get(collection)?.has(name) === true) {
+    return true;
+  }
+
+  if (doc.overlay.removed.get(collection)?.has(name) === true) {
+    return false;
+  }
+
+  return doc.container?.tryGetMediaEntryName(collection, name) !== undefined;
+}
+
+/** Uncompressed size of a file in bytes; undefined when unknown/missing. */
+export function mediaFileSize(
+  doc: SiqDocument,
+  collection: MediaCollection,
+  name: string,
+): number | undefined {
+  const pending = doc.overlay.added.get(collection)?.get(name);
+
+  if (pending !== undefined) {
+    if ('data' in pending) {
+      return pending.data instanceof Blob ? pending.data.size : pending.data.byteLength;
+    }
+
+    return doc.container?.entries.get(pending.copyEntryName)?.uncompressedSize;
+  }
+
+  if (doc.overlay.removed.get(collection)?.has(name) === true || doc.container === null) {
+    return undefined;
+  }
+
+  const entryName = doc.container.tryGetMediaEntryName(collection, name);
+  return entryName === undefined
+    ? undefined
+    : doc.container.entries.get(entryName)?.uncompressedSize;
+}
+
+/** Lowercased extension including the dot, or `''` (quality whitelist format). */
+export function getFileExtension(name: string): string {
+  const dot = name.lastIndexOf('.');
+  return dot <= 0 ? '' : name.slice(dot).toLowerCase();
+}
+
 // --- save ---
 
 /**
