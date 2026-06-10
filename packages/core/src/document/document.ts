@@ -15,7 +15,7 @@ import { writeContentXml } from '../xml/writeContentXml.js';
 import { CONTENT_XML_ENTRY, SiqContainer } from '../zip/container.js';
 import { escapeUriString } from '../zip/escape.js';
 import { writeZip, ZIP_METHOD_STORE, type SaveEntry } from '../zip/writer.js';
-import { fileHashKey, sha256HexUpper } from './hashes.js';
+import { fileHashKey, sha256HexUpper, sha256StreamHexUpper } from './hashes.js';
 
 /** The four media collections (CollectionNames.cs, sans `Texts`). */
 export const MEDIA_COLLECTIONS = [
@@ -340,10 +340,10 @@ export async function ensureFileHashes(doc: SiqDocument): Promise<void> {
         continue;
       }
 
-      const data = await getFile(doc, collection, name);
+      const hash = await computeFileHash(doc, collection, name);
 
-      if (data !== null) {
-        doc.fileHashes.set(key, await sha256HexUpper(data));
+      if (hash !== undefined) {
+        doc.fileHashes.set(key, hash);
       }
     }
   }
@@ -353,6 +353,34 @@ export async function ensureFileHashes(doc: SiqDocument): Promise<void> {
       doc.fileHashes.delete(key);
     }
   }
+}
+
+/** Hashes one file, streaming container entries instead of buffering them. */
+async function computeFileHash(
+  doc: SiqDocument,
+  collection: MediaCollection,
+  name: string,
+): Promise<string | undefined> {
+  const pending = doc.overlay.added.get(collection)?.get(name);
+
+  if (pending !== undefined) {
+    if ('data' in pending) {
+      return sha256HexUpper(pending.data);
+    }
+
+    return doc.container === null
+      ? undefined
+      : sha256StreamHexUpper(doc.container.readEntryStream(pending.copyEntryName));
+  }
+
+  if (doc.overlay.removed.get(collection)?.has(name) === true || doc.container === null) {
+    return undefined;
+  }
+
+  const entryName = doc.container.tryGetMediaEntryName(collection, name);
+  return entryName === undefined
+    ? undefined
+    : sha256StreamHexUpper(doc.container.readEntryStream(entryName));
 }
 
 /**

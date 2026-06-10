@@ -27,3 +27,6 @@ jobs:
       - run: pnpm format:check
 
       - run: pnpm test
+
+      # M1 gate: ≥ 90 % coverage on packages/core src/xml + src/zip
+      - run: pnpm -F @siquesterplus/core test:coverage
