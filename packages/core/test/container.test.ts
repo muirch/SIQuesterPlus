@@ -176,3 +176,23 @@ describe('writeZip', () => {
     await container.close();
   });
 });
+
+describe('SiqContainer.readEntryStream', () => {
+  it('streams an entry and errors the readable side for a missing entry', async () => {
+    const blob = await collectBlob([
+      { name: 'Html/x.html', source: { kind: 'blob', data: new Blob(['<html />']) }, store: false },
+    ]);
+    const container = await SiqContainer.open(blob);
+
+    // happy path: consume the whole ReadableStream
+    expect(await new Response(container.readEntryStream('Html/x.html')).text()).toBe('<html />');
+
+    // failure path: a missing entry aborts the readable (runs the stream's
+    // inline error handler)
+    await expect(
+      new Response(container.readEntryStream('Html/missing.html')).text(),
+    ).rejects.toThrow(/not found/);
+
+    await container.close();
+  });
+});
