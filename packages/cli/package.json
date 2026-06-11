@@ -24,14 +24,14 @@
   },
   "dependencies": {
     "@siquesterplus/core": "workspace:*",
-    "commander": "^14.0.0",
-    "i18next": "^25.0.0",
-    "yaml": "^2.8.0"
+    "commander": "15.0.0",
+    "i18next": "26.3.1",
+    "yaml": "2.9.0"
   },
   "devDependencies": {
-    "@types/node": "^25.9.2",
-    "@zip.js/zip.js": "^2.7.0",
-    "typescript": "^5.5.0",
-    "vitest": "^3.0.0"
+    "@types/node": "25.9.2",
+    "@zip.js/zip.js": "2.8.26",
+    "typescript": "6.0.3",
+    "vitest": "4.1.8"
   }
 }

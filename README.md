@@ -13,12 +13,12 @@ cross-platform standalone builds (Windows + Linux).
 
 ## Packages
 
-| Path            | What it is                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------- |
-| `packages/core` | `.siq` read/write library — byte-compatible with the original format, runs in Node and the browser            |
-| `packages/cli`  | `siq` command-line tool (new, validate, stats, pack/unpack, media optimize, import/export), EN+RU output      |
-| `apps/web`      | React editor, pure client-side (your packages never leave your machine), deployable to GitHub Pages — planned |
-| `apps/desktop`  | Tauri wrapper for Windows/Linux — planned                                                                     |
+| Path            | What it is                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/core` | `.siq` read/write library — byte-compatible with the original format, runs in Node and the browser                             |
+| `packages/cli`  | `siq` command-line tool (new, validate, stats, pack/unpack, media optimize, import/export), EN+RU output                       |
+| `apps/web`      | React editor, pure client-side (your packages never leave your machine), IndexedDB autosave, EN+RU, deployable to GitHub Pages |
+| `apps/desktop`  | Tauri wrapper for Windows/Linux — planned                                                                                      |
 
 ## Documentation
 
