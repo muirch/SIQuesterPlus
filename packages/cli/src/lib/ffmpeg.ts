@@ -32,6 +32,6 @@ export async function runFfmpeg(binary: string, args: readonly string[]): Promis
     const stderr =
       typeof error === 'object' && error !== null && 'stderr' in error ? String(error.stderr) : '';
     const tail = stderr.trim().split('\n').slice(-3).join(' ');
-    throw new Error(tail === '' ? String(error) : tail);
+    throw new Error(tail === '' ? String(error) : tail, { cause: error });
   }
 }
