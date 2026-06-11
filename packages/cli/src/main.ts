@@ -8,7 +8,9 @@ import { Command, CommanderError } from 'commander';
 
 import { CliError } from './errors.js';
 import { registerNewCommand } from './commands/new.js';
+import { registerPackCommand } from './commands/pack.js';
 import { registerStatsCommand } from './commands/stats.js';
+import { registerUnpackCommand } from './commands/unpack.js';
 import { registerValidateCommand } from './commands/validate.js';
 import { createTranslator, detectLanguage, type Language, type Translator } from './i18n.js';
 import { errLine, EXIT_FAILURE, EXIT_OK, EXIT_USAGE, processIo, type CliIo } from './io.js';
@@ -45,6 +47,8 @@ export function buildProgram(ctx: CliContext): Command {
   registerNewCommand(program, ctx);
   registerValidateCommand(program, ctx);
   registerStatsCommand(program, ctx);
+  registerUnpackCommand(program, ctx);
+  registerPackCommand(program, ctx);
 
   return program;
 }
