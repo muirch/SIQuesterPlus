@@ -9,6 +9,7 @@ import { Command, CommanderError } from 'commander';
 import { CliError } from './errors.js';
 import { registerExportCommand } from './commands/export.js';
 import { registerImportCommand } from './commands/importTxt.js';
+import { registerMediaCommand } from './commands/mediaOptimize.js';
 import { registerNewCommand } from './commands/new.js';
 import { registerPackCommand } from './commands/pack.js';
 import { registerStatsCommand } from './commands/stats.js';
@@ -21,6 +22,7 @@ export interface CliContext {
   t: Translator;
   lang: Language;
   io: CliIo;
+  env: Readonly<Record<string, string | undefined>>;
   /** Set by commands that finish without throwing but must exit non-zero. */
   exitCode: number;
 }
@@ -53,6 +55,7 @@ export function buildProgram(ctx: CliContext): Command {
   registerPackCommand(program, ctx);
   registerExportCommand(program, ctx);
   registerImportCommand(program, ctx);
+  registerMediaCommand(program, ctx);
 
   return program;
 }
@@ -64,7 +67,7 @@ export async function runCli(
 ): Promise<number> {
   const lang = detectLanguage(argv, env);
   const t = await createTranslator(lang);
-  const ctx: CliContext = { t, lang, io, exitCode: EXIT_OK };
+  const ctx: CliContext = { t, lang, io, env, exitCode: EXIT_OK };
   const program = buildProgram(ctx);
 
   try {
