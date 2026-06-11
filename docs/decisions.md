@@ -2,6 +2,25 @@
 
 Newest first. An ADR is changed by adding a superseding entry, not by editing history.
 
+## ADR-014 — Dependencies: latest stable, pinned to exact versions
+
+**Decision.** Every package in the workspace (`packages/*`, `apps/*`, and the
+root) tracks the **latest stable** release of each dependency — never an
+experimental, beta, `next`, or knowingly-outdated version. Versions are pinned
+**exactly** (`"vite": "8.0.16"`, not `"^8.0.0"`); `pnpm-lock.yaml` stays the
+source of truth and upgrades are deliberate edits, not install-time drift. The
+toolchain (TypeScript, Vite, Vitest, ESLint, typescript-eslint, Prettier) moves
+in lockstep across all packages so there is a single resolved version of each.
+
+**Why.** Exact pins make installs reproducible on every machine and in CI, and
+make a version change show up as an explicit, reviewable diff instead of a silent
+range resolution. Staying on the latest stable line keeps us ahead of the
+churn (React 19, Vite 8, Vitest 4, ESLint 10, TypeScript 6) rather than
+accumulating a painful catch-up later, and a uniform toolchain version avoids
+cross-package type/lint skew. Bumps are done as a batch with the full
+`pnpm lint && pnpm typecheck && pnpm test` gate green before landing.
+User approved 2026-06-11.
+
 ## ADR-013 — `unpack` writes logical names; raw-name exceptions go to `.siq-meta.json`
 
 **Decision.** `siq unpack` extracts media under their **logical** (unescaped)
