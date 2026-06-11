@@ -8,15 +8,15 @@ editor as a TypeScript monorepo, and extends it with the things the original lac
 in-editor **photo/video/audio editing**, a modern web UI, a scriptable CLI, and
 cross-platform standalone builds (Windows + Linux).
 
-> Status: **early development** — project scaffolding and the core format
-> library are in progress.
+> Status: **early development** — the core format library and the `siq` CLI
+> are done; the web editor is next.
 
 ## Packages
 
 | Path            | What it is                                                                                                    |
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
 | `packages/core` | `.siq` read/write library — byte-compatible with the original format, runs in Node and the browser            |
-| `packages/cli`  | `siq` command-line tool (validate, stats, pack/unpack, media optimize, import/export) — planned               |
+| `packages/cli`  | `siq` command-line tool (new, validate, stats, pack/unpack, media optimize, import/export), EN+RU output      |
 | `apps/web`      | React editor, pure client-side (your packages never leave your machine), deployable to GitHub Pages — planned |
 | `apps/desktop`  | Tauri wrapper for Windows/Linux — planned                                                                     |
 

@@ -52,13 +52,13 @@ Legend: **[M1]** core lib · **[M2]** CLI · **[M3]** web editor MVP · **[M4]**
       logo, language, tags **[M1 model / M3 UI]**
 - [ ] Info block at every level: authors, sources, comments, showmanComments **[M1/M3]**
 - [ ] Global authors/sources registry (v5 `<global>`) **[M1 model / M7 UI]**
-- [ ] Quality-control flag (`quality.marker`) + validation against quality limits **[M1/M2]**
+- [x] Quality-control flag (`quality.marker`) + validation against quality limits **[M1/M2]**
 
 ## Media management
 
 - [ ] Four collections (Images/Audio/Video/Html): list, add, remove, rename **[M1 model / M3 UI]**
-- [ ] Reference integrity: find broken refs, find orphaned files, remove unused **[M1 lib / M2 CLI / M3 UI]**
-- [ ] File size display + quality-limit warnings **[M2/M3]**
+- [ ] Reference integrity: find broken refs, find orphaned files, remove unused **[M1 lib / M2 CLI / M3 UI]** _(M1+M2 done: `siq validate`)_
+- [ ] File size display + quality-limit warnings **[M2/M3]** _(M2 done: `siq stats`, `siq validate --quality`)_
 - [ ] External URL content items + bulk "download external media into package" **[M7]**
 - [ ] Media usage navigation (which questions use this file) **[M3]**
 
@@ -66,15 +66,15 @@ Legend: **[M1]** core lib · **[M2]** CLI · **[M3]** web editor MVP · **[M4]**
 
 - [ ] Full-package text search **[M3]**
 - [ ] Search & replace **[M7]**
-- [ ] Statistics: counts per round/theme, package size breakdown **[M2 CLI / M3 UI]**
+- [ ] Statistics: counts per round/theme, package size breakdown **[M2 CLI / M3 UI]** _(M2 done: `siq stats`)_
 - [ ] Validation warnings (empty authors/sources, unmatched brackets, missing
-      answers, broken links) **[M2/M3]**
+      answers, broken links) **[M2/M3]** _(M2 done: `siq validate`)_
 
 ## Import / export
 
-- [ ] Text import with template/separator system (port of QTxtConverter happy path) **[M2]**
-- [ ] XML import (bare content.xml) **[M2]**
-- [ ] YAML export / import **[M2]**
+- [x] Text import with template/separator system (port of QTxtConverter happy path) **[M2]**
+- [ ] XML import (bare content.xml) **[M2]** _(deferred from M2; trivial once needed — core reads bare content.xml)_
+- [ ] YAML export / import **[M2]** _(M2 done: `siq export --format json|yaml`; import deferred)_
 - [ ] Table/HTML/print-friendly export **[M7]**
 - [ ] Merge another package into current **[M7]**
 - [ ] SIStorage browse/import **(deferred — needs CORS/API review)**
@@ -82,7 +82,7 @@ Legend: **[M1]** core lib · **[M2]** CLI · **[M3]** web editor MVP · **[M4]**
 
 ## Application
 
-- [ ] i18n: English + Russian UI **[M2 CLI / M3 web]**
+- [ ] i18n: English + Russian UI **[M2 CLI / M3 web]** _(M2 done: full EN+RU CLI catalogs)_
 - [ ] Settings persistence (theme, language, editor defaults) **[M3]**
 - [ ] Light/dark theme **[M3]** _(ext: original has it too)_
 - [ ] Spell check **(browser-native in web)** **[M3]**

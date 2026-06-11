@@ -2,6 +2,60 @@
 
 Newest first. An ADR is changed by adding a superseding entry, not by editing history.
 
+## ADR-013 — `unpack` writes logical names; raw-name exceptions go to `.siq-meta.json`
+
+**Decision.** `siq unpack` extracts media under their **logical** (unescaped)
+names so the folder is human/git-friendly; `siq pack` re-escapes with the core
+`escapeUriString` port. When a source entry's raw zip name is not the canonical
+escape of its logical name (third-party packages storing raw UTF-8 names),
+unpack records the exception in a `.siq-meta.json` manifest and pack replays it,
+so `unpack → pack` reproduces entry names byte-for-byte even for non-canonical
+archives. The manifest is only written when needed; `content.pretty.xml` (from
+`--pretty`) and `.siq-meta.json` are ignored by pack.
+
+**Why.** For packages written by the reference C# writer,
+`escape(unescape(name))` round-trips exactly, so no manifest appears and the
+folder stays clean. Raw-named entries (tolerated on read via the dual lookup,
+siq-format.md §1.1) would otherwise come back escaped and break the
+"entry names identical" fidelity contract.
+
+## ADR-012 — Media transcoding shells out to system ffmpeg
+
+**Decision.** `siq media optimize` invokes the `ffmpeg` binary found on `PATH`
+(overridable via `SIQ_FFMPEG`) through `node:child_process` — no `ffmpeg-static`,
+`fluent-ffmpeg`, or ffmpeg.wasm dependency in the CLI.
+
+**Why.** architecture.md already commits the CLI to native ffmpeg (wasm is the
+web app's concern, M4). `ffmpeg-static` adds a ~70 MB platform-specific binary
+to installs that may never run `media optimize`; `fluent-ffmpeg` is a thin,
+semi-maintained wrapper around argv we can build ourselves. A missing binary is
+reported with a clear localized error and exit 1.
+
+## ADR-011 — `yaml` package for YAML export
+
+**Decision.** `siq export --format yaml` uses the `yaml` package (eemeli/yaml).
+
+**Why.** Actively maintained, dependency-free, ESM-friendly, full YAML 1.2.
+`js-yaml` is the main alternative but is in maintenance mode and CommonJS-first.
+Only the CLI depends on it; core stays zip.js + saxes only.
+
+## ADR-010 — commander as the CLI framework; in-process integration tests
+
+**Decision.** The `siq` tool is built on `commander`, with i18next-localized
+command/option descriptions, `exitOverride()` and injected output streams. The
+binary shim (`bin/siq.js`) delegates to an exported
+`runCli(argv, io, env): Promise<exit code>`; integration tests call `runCli`
+in-process against fixture packages in temp dirs. Exit codes: 0 = success,
+1 = failure/validation errors, 2 = usage error. `--json` prints exactly one
+unlocalized machine-readable JSON document to stdout.
+
+**Why.** commander is dependency-free, ubiquitous, and its `exitOverride` +
+`configureOutput` hooks make the full command path (parsing → action → output →
+exit code) testable without subprocesses or a build step. yargs is heavier with
+a large dependency tree; clipanion/citty would add a less common idiom for no
+capability we need. Framework chrome ("Usage:", "Options:") stays in English;
+all strings we own go through i18next (EN + RU), per the project-wide rule.
+
 ## ADR-009 — Merged legacy `Texts/` entries are dropped on save
 
 **Decision.** `Texts/authors.xml` and `Texts/sources.xml` are merged into
