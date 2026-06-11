@@ -6,9 +6,10 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// GitHub Pages serves the app under /<repo>/. Override with VITE_BASE for a
-// custom domain or a different repo name.
-const base = process.env.VITE_BASE ?? '/siquesterplus/';
+// GitHub Pages serves a project site under /<repo>/, and the path is
+// case-sensitive — it must match the repository name exactly. Override with
+// VITE_BASE for a custom domain or a different repo name.
+const base = process.env.VITE_BASE ?? '/SIQuesterPlus/';
 
 export default defineConfig({
   base,
