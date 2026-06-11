@@ -9,7 +9,8 @@ real SIGame must accept — byte-level format compatibility is the core constrai
 - `packages/core` — .siq read/write library (no UI deps, runs in Node + browser)
 - `packages/cli` — `siq` command-line tool (new/validate/stats/unpack/pack/media
   optimize/import/export, EN+RU; see packages/cli/README.md)
-- `apps/web` — React 19 + Vite editor, pure client-side, GitHub Pages (planned)
+- `apps/web` — React 19 + Vite editor (Zustand, i18next, Tailwind v4), pure
+  client-side, IndexedDB autosave, GitHub Pages deploy (see apps/web/README.md)
 - `docs/` — architecture, **siq-format.md (the format bible)**, feature checklists,
   roadmap, ADRs (`docs/decisions.md`)
 - `si/` — **read-only reference clone of the original C# repo (upstream commit
@@ -85,3 +86,6 @@ real SIGame must accept — byte-level format compatibility is the core constrai
   tools store data in packages.
 - Check `docs/decisions.md` before proposing a library swap — choices are
   deliberate ADRs.
+- Dependencies are the **latest stable** release, pinned to **exact** versions
+  (no `^`/`~`), toolchain in lockstep across packages (ADR-014). Bump as a batch
+  behind the green gate; never add an experimental or knowingly-outdated version.
