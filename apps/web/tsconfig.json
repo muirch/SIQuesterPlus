@@ -9,9 +9,10 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "vite-plugin-pwa/client"],
     // typecheck/tests resolve core from source so they work without a prior
-    // `pnpm build`; the build config (tsconfig.build.json) uses dist instead
+    // `pnpm build` (e.g. the Pages deploy, which never builds core). Note the
+    // depth: apps/web → ../../packages/core (not ../core like the CLI).
     "paths": {
-      "@siquesterplus/core": ["../core/src/index.ts"]
+      "@siquesterplus/core": ["../../packages/core/src/index.ts"]
     }
   },
   "include": ["src", "test", "vite.config.ts"]
