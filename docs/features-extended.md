@@ -33,19 +33,22 @@ off as they ship.
       the question engine semantics (`si/src/Common/SIEngine.Core/`).
 - [ ] **Package linter with autofix** — missing right answers, empty themes,
       oversized media, broken/orphaned refs, suspicious durations, non-quality
-      extensions; "fix all" where safe. CLI exit codes for CI.
+      extensions; "fix all" where safe. CLI exit codes for CI. _(M2: `siq
+validate` covers the lint + exit codes; autofix pending)_
 - [ ] **Round-table overview** — see the whole round as a SIGame-style board.
 
 ## Interop & sharing (M2+)
 
-- [ ] **Git-friendly unpacked format** — `siq unpack` / `siq pack`: a folder with
+- [x] **Git-friendly unpacked format** — `siq unpack` / `siq pack`: a folder with
       pretty-printed XML + media files (logical names), so packages can live in git
       with reviewable diffs; byte-stable repack of the compact form.
 - [ ] **JSON/YAML export & import** — automate package generation from scripts and
-      spreadsheets.
+      spreadsheets. _(export done in M2: `siq export`; import pending)_
 - [ ] **CSV / Google Sheets import** — author questions in a spreadsheet, import
       with a column-mapping wizard (CSV first; Sheets via file export).
 - [ ] **Text import** — port of the original template-based txt converter.
+      _(happy-path line format shipped in M2: `siq import txt`; the Spard
+      template engine itself is explicitly out of scope)_
 - [ ] **Shareable static web app** — the editor itself deploys to GitHub Pages;
       packages stay local. Project README documents a workflow for sharing packages
       via GitHub releases.
@@ -55,7 +58,7 @@ off as they ship.
 - [ ] **PWA offline mode** — installable, fully functional without network.
 - [ ] **Standalone desktop (Tauri)** — Windows + Linux builds, `.siq` file
       association, native dialogs, native ffmpeg for fast media work.
-- [ ] **CLI for automation** — `siq` commands (new, validate, stats, pack, unpack,
+- [x] **CLI for automation** — `siq` commands (new, validate, stats, pack, unpack,
       optimize, import, export) usable in CI and scripts.
 
 ## Future / explicitly out of near-term scope

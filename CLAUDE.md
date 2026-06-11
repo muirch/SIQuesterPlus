@@ -7,7 +7,8 @@ real SIGame must accept — byte-level format compatibility is the core constrai
 ## Repository map
 
 - `packages/core` — .siq read/write library (no UI deps, runs in Node + browser)
-- `packages/cli` — `siq` command-line tool (planned; see docs/roadmap.md)
+- `packages/cli` — `siq` command-line tool (new/validate/stats/unpack/pack/media
+  optimize/import/export, EN+RU; see packages/cli/README.md)
 - `apps/web` — React 19 + Vite editor, pure client-side, GitHub Pages (planned)
 - `docs/` — architecture, **siq-format.md (the format bible)**, feature checklists,
   roadmap, ADRs (`docs/decisions.md`)
