@@ -7,6 +7,7 @@
 import { Command, CommanderError } from 'commander';
 
 import { CliError } from './errors.js';
+import { registerExportCommand } from './commands/export.js';
 import { registerNewCommand } from './commands/new.js';
 import { registerPackCommand } from './commands/pack.js';
 import { registerStatsCommand } from './commands/stats.js';
@@ -49,6 +50,7 @@ export function buildProgram(ctx: CliContext): Command {
   registerStatsCommand(program, ctx);
   registerUnpackCommand(program, ctx);
   registerPackCommand(program, ctx);
+  registerExportCommand(program, ctx);
 
   return program;
 }
