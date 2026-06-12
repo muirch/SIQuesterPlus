@@ -37,6 +37,7 @@ describe('buildTrimAttempts', () => {
       '1.000',
       '-to',
       '3.500',
+      '-vn',
       '-c:a',
       'libmp3lame',
       '-b:a',
@@ -76,7 +77,7 @@ describe('trimMedia', () => {
     expect(result.ext).toBe('.mp3');
     expect(result.blob.size).toBe(4 * 1024 * 1024);
     expect(calls).toHaveLength(2);
-    expect(calls[1]?.slice(4)).toEqual(['-c:a', 'libmp3lame', '-b:a', '96k']);
+    expect(calls[1]?.slice(4)).toEqual(['-vn', '-c:a', 'libmp3lame', '-b:a', '96k']);
   });
 
   it('keeps the highest-quality result when nothing fits', async () => {
