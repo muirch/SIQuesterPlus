@@ -16,12 +16,14 @@ import { useEditor } from '../state/store.js';
 import { formatBytes } from '../util/format.js';
 import { countMediaUsage } from '../util/usage.js';
 import { ImageEditorDialog } from './media/ImageEditorDialog.js';
+import { OptimizeDialog } from './media/OptimizeDialog.js';
 import { TrimDialog } from './media/TrimDialog.js';
 
-/** Which per-file editor dialog is open. */
+/** Which media dialog is open. */
 type MediaDialog =
   | { kind: 'image'; name: string }
   | { kind: 'trim'; collection: 'Audio' | 'Video'; name: string }
+  | { kind: 'optimize' }
   | null;
 
 export function MediaPanel() {
@@ -34,7 +36,18 @@ export function MediaPanel() {
 
   return (
     <div className="editor">
-      <h2>{t('media.heading')}</h2>
+      <div className="mb-2 flex items-center justify-between">
+        <h2>{t('media.heading')}</h2>
+        <button
+          type="button"
+          className="ghost-button"
+          onClick={() => {
+            setDialog({ kind: 'optimize' });
+          }}
+        >
+          {t('media.optimizeAction')}
+        </button>
+      </div>
       {MEDIA_COLLECTIONS.map((collection) => (
         <CollectionSection
           key={collection}
@@ -63,6 +76,13 @@ export function MediaPanel() {
           key={`${dialog.collection}/${dialog.name}`}
           collection={dialog.collection}
           name={dialog.name}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      )}
+      {dialog?.kind === 'optimize' && (
+        <OptimizeDialog
           onClose={() => {
             setDialog(null);
           }}
