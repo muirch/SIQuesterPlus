@@ -30,6 +30,18 @@ pnpm -F @siquesterplus/web test        # vitest (jsdom)
 - **Metadata** editor at every level (package fields + authors/sources/comments).
 - **Media manager**: the four collections with size, reference count, add,
   rename, remove.
+- **Image editor**: crop (react-image-crop), 90° rotation, max-width resize,
+  webp/jpeg re-encode with a live output-size estimate and a one-click "fit to
+  1 MiB quality cap" (canvas-based; Chromium-first — Safari lacks webp encoding,
+  use JPEG there).
+- **Audio/video trim**: wavesurfer.js waveform with a draggable range (plus a
+  video preview for Video), re-encoded to .opus / .mp4 via ffmpeg.wasm down the
+  same quality ladder the CLI uses.
+- **Optimize package**: one click batch-transcodes every file that exceeds the
+  SIGame quality limits (images → webp via canvas, audio → opus and video →
+  mp4/h264 via ffmpeg.wasm, GIFs via ffmpeg so animation survives), reports the
+  savings, and rewrites all references — the browser mirror of
+  `siq media optimize`.
 - **Validation** panel (core `validatePackage`) with click-to-navigate.
 - **Undo / redo** for every edit (immutable edit-state history).
 - **Autosave + crash recovery** in IndexedDB: the source archive once, the model
@@ -47,3 +59,10 @@ pnpm -F @siquesterplus/web test        # vitest (jsdom)
 - Built as a static site for GitHub Pages (`base` defaults to `/siquesterplus/`,
   override with `VITE_BASE`). A service worker (vite-plugin-pwa) precaches the
   app shell for offline-ish use.
+- Transcoding runs on the **single-threaded** ffmpeg.wasm core (GitHub Pages
+  cannot send the COOP/COEP headers the multithreaded build needs). The ~31 MB
+  core is self-hosted, downloaded lazily on the first transcode, and excluded
+  from the service-worker precache; image work uses plain canvas and needs no
+  download. Optimization policy (target formats, quality ladders) lives in
+  `@siquesterplus/core` and is shared verbatim with the CLI's
+  `siq media optimize`.
