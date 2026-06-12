@@ -2,6 +2,30 @@
 
 Newest first. An ADR is changed by adding a superseding entry, not by editing history.
 
+## ADR-018 — Web audio transcodes target mp3, not opus
+
+**Decision.** The browser's audio ladder (trim and "Optimize package") encodes
+with libmp3lame to `.mp3` (128/96/64 kbps), implemented as a web-local plan
+override (`apps/web/src/media/plans.ts`) — the canonical shared plan in core
+stays opus and remains what the CLI's native ffmpeg uses. Partially supersedes
+the "CLI ladders run verbatim" claim in ADR-015 for audio.
+
+**Why.** libopus in the single-thread `@ffmpeg/core` 0.12.10 build (ADR-015)
+crashes the wasm with `memory access out of bounds` on **any stereo input** —
+reproduced headlessly against the production bundle with the fixture mp3;
+mono encodes fine, as do libmp3lame, aac and x264. Upstream this is
+[ffmpeg.wasm#591](https://github.com/ffmpegwasm/ffmpeg.wasm/issues/591): a
+**stack overflow** in the emscripten build (libopus's stereo encode path
+outgrows the default wasm stack); the fix is rebuilding the core with
+`-sSTACK_SIZE=5MB`, which no released core includes. Alternatives rejected:
+`-ac 1` silently destroys stereo; ffmpeg's native `opus` encoder
+(`-strict -2`, suggested in the issue) does work in this build — verified —
+but is experimental-grade with quality well below libopus and lame; a custom
+core build would abandon pinned upstream artifacts (ADR-014) for a heavy
+toolchain we'd have to maintain. `.mp3` sits in the same quality whitelist
+and plays everywhere SIGame runs. Revisit when an `@ffmpeg/core` release
+raises the stack size.
+
 ## ADR-017 — react-image-crop for the crop selection UI
 
 **Decision.** The web image editor uses `react-image-crop` (11.0.10) for the

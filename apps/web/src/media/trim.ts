@@ -1,11 +1,14 @@
 /**
  * Audio/video trim: cuts a [start, end] range while re-encoding to the
- * collection's target format down the shared core quality ladder. Trimming
- * never stream-copies (`-c copy` cuts on keyframes) and seeks on the output
- * side (`-ss` after `-i`) for frame accuracy — package media is short, so
- * decoding from zero is cheap.
+ * collection's target format down the quality ladder (the browser plans —
+ * audio targets mp3, see plans.ts/ADR-018). Trimming never stream-copies
+ * (`-c copy` cuts on keyframes) and seeks on the output side (`-ss` after
+ * `-i`) for frame accuracy — package media is short, so decoding from zero
+ * is cheap.
  */
-import { FFMPEG_OPTIMIZE_PLANS, qualityMaxBytes } from '@siquesterplus/core';
+import { qualityMaxBytes } from '@siquesterplus/core';
+
+import { wasmPlanFor } from './plans.js';
 
 export interface TrimRange {
   /** Seconds. */
@@ -32,7 +35,7 @@ export function buildTrimAttempts(
   collection: TrimCollection,
   range: TrimRange,
 ): { ext: string; attempts: readonly (readonly string[])[] } {
-  const plan = FFMPEG_OPTIMIZE_PLANS[collection];
+  const plan = wasmPlanFor(collection);
 
   if (plan === undefined) {
     throw new Error(`No transcode plan for ${collection}`);

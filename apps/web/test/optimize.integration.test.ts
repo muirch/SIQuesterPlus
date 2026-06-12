@@ -189,22 +189,23 @@ describe.skipIf(!available)('optimize package (integration, native ffmpeg)', () 
       expect(after.size).toBeLessThan(before.size);
 
       // …and the package stays valid with the references rewritten
+      // (audio targets mp3 in the web plans, ADR-018)
       const reopened = await openDocument(after);
       expect(listFiles(reopened, 'Images')).toEqual(['noise.webp']);
-      expect(listFiles(reopened, 'Audio')).toEqual(['big.opus']);
+      expect(listFiles(reopened, 'Audio')).toEqual(['big.mp3']);
 
       const webpSize = mediaFileSize(reopened, 'Images', 'noise.webp');
-      const opusSize = mediaFileSize(reopened, 'Audio', 'big.opus');
+      const mp3Size = mediaFileSize(reopened, 'Audio', 'big.mp3');
       expect(webpSize).toBeDefined();
-      expect(opusSize).toBeDefined();
+      expect(mp3Size).toBeDefined();
       expect(webpSize ?? Infinity).toBeLessThanOrEqual(1024 * 1024);
-      expect(opusSize ?? Infinity).toBeLessThanOrEqual(5 * 1024 * 1024);
+      expect(mp3Size ?? Infinity).toBeLessThanOrEqual(5 * 1024 * 1024);
 
       const items =
         reopened.package.rounds[0]?.themes[0]?.questions[0]?.parameters.get(
           'question',
         )?.contentValue;
-      expect(items?.map((item) => item.value)).toEqual(['noise.webp', 'big.opus']);
+      expect(items?.map((item) => item.value)).toEqual(['noise.webp', 'big.mp3']);
 
       expect(validatePackage(reopened).filter((issue) => issue.severity === 'error')).toEqual([]);
       await reopened.container?.close();
