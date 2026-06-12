@@ -9,7 +9,6 @@
  * fakes (or native ffmpeg in the integration test).
  */
 import {
-  FFMPEG_OPTIMIZE_PLANS,
   getFile,
   getFileExtension,
   hasMediaFile,
@@ -27,6 +26,7 @@ import {
 } from '@siquesterplus/core';
 
 import type { MediaReplacement } from '../state/store.js';
+import { wasmPlanFor } from './plans.js';
 import type { TranscodeFn } from './trim.js';
 
 export interface OptimizeExecutors {
@@ -50,7 +50,7 @@ export function scanOptimizeCandidates(doc: SiqDocument): OptimizeCandidate[] {
   const candidates: OptimizeCandidate[] = [];
 
   for (const collection of MEDIA_COLLECTIONS) {
-    const plan = FFMPEG_OPTIMIZE_PLANS[collection];
+    const plan = wasmPlanFor(collection);
     if (plan === undefined) continue;
 
     for (const name of listFiles(doc, collection)) {
@@ -122,7 +122,7 @@ export async function runOptimization(
     }
 
     const { collection, name } = candidate;
-    const plan = FFMPEG_OPTIMIZE_PLANS[collection];
+    const plan = wasmPlanFor(collection);
     if (plan === undefined) continue;
 
     const emit = (ratio: number): void => {

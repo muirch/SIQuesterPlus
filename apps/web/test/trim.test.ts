@@ -28,11 +28,20 @@ describe('formatFfmpegTime', () => {
 });
 
 describe('buildTrimAttempts', () => {
-  it('prepends the output-side trim window to every audio rung', () => {
+  it('prepends the output-side trim window to every audio rung (mp3, ADR-018)', () => {
     const { ext, attempts } = buildTrimAttempts('Audio', { start: 1, end: 3.5 });
 
-    expect(ext).toBe('.opus');
-    expect(attempts[0]).toEqual(['-ss', '1.000', '-to', '3.500', '-c:a', 'libopus', '-b:a', '96k']);
+    expect(ext).toBe('.mp3');
+    expect(attempts[0]).toEqual([
+      '-ss',
+      '1.000',
+      '-to',
+      '3.500',
+      '-c:a',
+      'libmp3lame',
+      '-b:a',
+      '128k',
+    ]);
     expect(attempts).toHaveLength(3);
     // every rung carries the same window
     for (const attempt of attempts) {
@@ -64,10 +73,10 @@ describe('trimMedia', () => {
     });
 
     expect(result.fitsCap).toBe(true);
-    expect(result.ext).toBe('.opus');
+    expect(result.ext).toBe('.mp3');
     expect(result.blob.size).toBe(4 * 1024 * 1024);
     expect(calls).toHaveLength(2);
-    expect(calls[1]?.slice(4)).toEqual(['-c:a', 'libopus', '-b:a', '64k']);
+    expect(calls[1]?.slice(4)).toEqual(['-c:a', 'libmp3lame', '-b:a', '96k']);
   });
 
   it('keeps the highest-quality result when nothing fits', async () => {

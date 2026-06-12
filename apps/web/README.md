@@ -35,10 +35,11 @@ pnpm -F @siquesterplus/web test        # vitest (jsdom)
   1 MiB quality cap" (canvas-based; Chromium-first — Safari lacks webp encoding,
   use JPEG there).
 - **Audio/video trim**: wavesurfer.js waveform with a draggable range (plus a
-  video preview for Video), re-encoded to .opus / .mp4 via ffmpeg.wasm down the
-  same quality ladder the CLI uses.
+  video preview for Video), re-encoded to .mp3 / .mp4 via ffmpeg.wasm down the
+  quality ladder (audio targets mp3 in the browser — stereo opus crashes the
+  wasm core, ADR-018; the CLI's native ffmpeg targets opus).
 - **Optimize package**: one click batch-transcodes every file that exceeds the
-  SIGame quality limits (images → webp via canvas, audio → opus and video →
+  SIGame quality limits (images → webp via canvas, audio → mp3 and video →
   mp4/h264 via ffmpeg.wasm, GIFs via ffmpeg so animation survives), reports the
   savings, and rewrites all references — the browser mirror of
   `siq media optimize`.

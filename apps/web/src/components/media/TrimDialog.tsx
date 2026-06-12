@@ -41,7 +41,7 @@ export function TrimDialog({ collection, name, onClose }: Props) {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [appliedSize, setAppliedSize] = useState<number | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -143,7 +143,7 @@ export function TrimDialog({ collection, name, onClose }: Props) {
     if (doc === null || source === null || duration === null) return;
     setBusy(true);
     setProgress(0);
-    setError(false);
+    setError(null);
     wsRef.current?.pause();
 
     const controller = new AbortController();
@@ -181,7 +181,7 @@ export function TrimDialog({ collection, name, onClose }: Props) {
       }
     } catch (err) {
       if (!(err instanceof DOMException && err.name === 'AbortError')) {
-        setError(true);
+        setError(err instanceof Error ? `${err.name}: ${err.message}` : String(err));
       }
     } finally {
       abortRef.current = null;
@@ -277,7 +277,12 @@ export function TrimDialog({ collection, name, onClose }: Props) {
             <span className="text-sm text-slate-500">{Math.round(progress * 100)}%</span>
           </div>
         )}
-        {error && <p className="mb-2 text-sm text-red-600 dark:text-red-400">{t('trim.failed')}</p>}
+        {error !== null && (
+          <div className="mb-2 text-sm text-red-600 dark:text-red-400">
+            <p>{t('trim.failed')}</p>
+            <p className="font-mono text-xs break-all opacity-80">{error}</p>
+          </div>
+        )}
         {appliedSize !== null && (
           <p className="mb-2 text-sm text-amber-600 dark:text-amber-400">
             {t('trim.capWarning', { size: formatBytes(appliedSize, t) })}

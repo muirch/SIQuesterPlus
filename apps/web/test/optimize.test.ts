@@ -81,7 +81,7 @@ describe('scanOptimizeCandidates', () => {
 
     expect(scanOptimizeCandidates(doc)).toEqual([
       { collection: 'Images', name: 'big.png', size: Math.floor(1.1 * MIB), targetExt: '.webp' },
-      { collection: 'Audio', name: 'voice.wav', size: 1000, targetExt: '.opus' },
+      { collection: 'Audio', name: 'voice.wav', size: 1000, targetExt: '.mp3' },
     ]);
   });
 });
@@ -101,7 +101,7 @@ describe('runOptimization', () => {
 
     expect(executors.imageCalls).toHaveLength(1);
     expect(executors.avCalls).toHaveLength(2);
-    expect(executors.avCalls[1]?.args.slice(0, 2)).toEqual(['-c:a', 'libopus']);
+    expect(executors.avCalls[1]?.args.slice(0, 2)).toEqual(['-c:a', 'libmp3lame']);
     expect(report.failed).toEqual([]);
     expect(
       report.replacements.map(({ collection, oldName, newName }) => ({
@@ -111,7 +111,7 @@ describe('runOptimization', () => {
       })),
     ).toEqual([
       { collection: 'Images', oldName: 'big.png', newName: 'big.webp' },
-      { collection: 'Audio', oldName: 'voice.wav', newName: 'voice.opus' },
+      { collection: 'Audio', oldName: 'voice.wav', newName: 'voice.mp3' },
     ]);
     expect(report.replacements.every((r) => r.data instanceof Blob)).toBe(true);
     expect(report.converted.map((c) => [c.before, c.after])).toEqual([
