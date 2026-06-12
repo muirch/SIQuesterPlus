@@ -2,6 +2,52 @@
 
 Newest first. An ADR is changed by adding a superseding entry, not by editing history.
 
+## ADR-017 — react-image-crop for the crop selection UI
+
+**Decision.** The web image editor uses `react-image-crop` (11.0.10) for the
+crop rectangle UI only. All pixel work — rotation, cropping, downscaling,
+encoding to webp/jpeg — is our own canvas code (`createImageBitmap` → canvas →
+`toBlob`), so the library never touches image data.
+
+**Why.** It is dependency-free, ~5 KB, React-19-compatible, and ships as a
+controlled component that fits our store-driven dialogs. cropperjs is an
+imperative DOM widget that fights React ownership; react-easy-crop imposes a
+zoom-gesture model we don't need. Hand-rolling an accessible 8-handle crop
+rectangle is several hundred lines of pointer math with no format payoff.
+
+## ADR-016 — wavesurfer.js 7 for the waveform/trim timeline
+
+**Decision.** Audio and video trimming render their timeline with
+`wavesurfer.js` (7.12.7) plus its bundled regions plugin
+(`wavesurfer.js/plugins/regions`) for the draggable trim range. For video the
+instance attaches to the preview `<video>` element, so one component serves
+both collections. 7.12.8 was skipped at adoption time: it was published the
+same day, inside the ~24h `minimumReleaseAge` window.
+
+**Why.** Dependency-free, TypeScript-native, Shadow-DOM-isolated, and the
+regions plugin ships in the same package — no plugin version skew. peaks.js
+pulls in heavier dependencies; a hand-rolled canvas waveform plus drag handles
+plus media sync is needless reinvention for a non-format feature.
+
+## ADR-015 — ffmpeg.wasm (single-thread core) for in-browser transcoding
+
+**Decision.** The web editor transcodes audio/video (and animated GIFs) with
+`@ffmpeg/ffmpeg` (0.12.15) driving the **single-threaded** `@ffmpeg/core`
+(0.12.10). The ~31 MB core is self-hosted via Vite `?url` asset imports —
+never fetched from a CDN — lazy-loaded on first use, and excluded from the PWA
+precache (`globIgnores`). We do not add `@ffmpeg/util`; the Blob↔Uint8Array
+helpers it would provide are two lines each. The CLI keeps shelling out to
+native ffmpeg (ADR-012); both consume the shared `FFMPEG_OPTIMIZE_PLANS`
+ladders from core.
+
+**Why.** The multithreaded core needs `SharedArrayBuffer`, which requires
+COOP/COEP headers GitHub Pages cannot send — single-thread is the only build
+that works on our deploy target (the M6 desktop build gets a native ffmpeg
+sidecar instead). Self-hosting keeps the editor local-first (architecture.md)
+and pins the exact core bytes against CDN drift. The st core build includes
+libx264, libopus, libmp3lame and libwebp plus the native aac encoder, so the
+CLI's quality ladders run verbatim in the browser.
+
 ## ADR-014 — Dependencies: latest stable, pinned to exact versions
 
 **Decision.** Every package in the workspace (`packages/*`, `apps/*`, and the

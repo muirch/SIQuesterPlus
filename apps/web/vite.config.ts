@@ -21,6 +21,14 @@ export default defineConfig({
       ),
     },
   },
+  optimizeDeps: {
+    // its internal `new Worker(new URL('./worker.js', import.meta.url))` breaks
+    // under dev prebundling — the worker chunk must resolve from the package
+    exclude: ['@ffmpeg/ffmpeg'],
+  },
+  worker: {
+    format: 'es',
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -38,6 +46,9 @@ export default defineConfig({
       workbox: {
         // cache the app shell + build assets for offline-ish use
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        // the ~31 MB ffmpeg.wasm core is lazy-loaded on first transcode and
+        // must never enter the precache ('**/*.js' would grab its loader)
+        globIgnores: ['**/ffmpeg-core*'],
       },
     }),
   ],
