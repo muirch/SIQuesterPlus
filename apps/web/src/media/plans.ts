@@ -11,12 +11,16 @@ import {
   type OptimizePlan,
 } from '@siquesterplus/core';
 
+// -vn drops embedded album art: ffmpeg's default mapping carries it into the
+// mp3 output RE-ENCODED TO PNG (often growing a ~100 KB jpeg several-fold),
+// silently inflating "optimized" files. Game audio has no use for covers.
+// (The CLI's opus target never hit this: the ogg muxer drops video streams.)
 export const WASM_AUDIO_PLAN: OptimizePlan = {
   ext: '.mp3',
   attempts: [
-    ['-c:a', 'libmp3lame', '-b:a', '128k'],
-    ['-c:a', 'libmp3lame', '-b:a', '96k'],
-    ['-c:a', 'libmp3lame', '-b:a', '64k'],
+    ['-vn', '-c:a', 'libmp3lame', '-b:a', '128k'],
+    ['-vn', '-c:a', 'libmp3lame', '-b:a', '96k'],
+    ['-vn', '-c:a', 'libmp3lame', '-b:a', '64k'],
   ],
 };
 

@@ -101,7 +101,7 @@ describe('runOptimization', () => {
 
     expect(executors.imageCalls).toHaveLength(1);
     expect(executors.avCalls).toHaveLength(2);
-    expect(executors.avCalls[1]?.args.slice(0, 2)).toEqual(['-c:a', 'libmp3lame']);
+    expect(executors.avCalls[1]?.args).toEqual(['-vn', '-c:a', 'libmp3lame', '-b:a', '96k']);
     expect(report.failed).toEqual([]);
     expect(
       report.replacements.map(({ collection, oldName, newName }) => ({

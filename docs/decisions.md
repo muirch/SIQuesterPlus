@@ -16,8 +16,9 @@ reproduced headlessly against the production bundle with the fixture mp3;
 mono encodes fine, as do libmp3lame, aac and x264. Upstream this is
 [ffmpeg.wasm#591](https://github.com/ffmpegwasm/ffmpeg.wasm/issues/591): a
 **stack overflow** in the emscripten build (libopus's stereo encode path
-outgrows the default wasm stack); the fix is rebuilding the core with
-`-sSTACK_SIZE=5MB`, which no released core includes. Alternatives rejected:
+outgrows the default wasm stack); the `-sSTACK_SIZE=5MB` fix merged as
+PR #824 in 2025-04, but the newest released core (0.12.10, 2025-01)
+predates it — no installable artifact carries it. Alternatives rejected:
 `-ac 1` silently destroys stereo; ffmpeg's native `opus` encoder
 (`-strict -2`, suggested in the issue) does work in this build — verified —
 but is experimental-grade with quality well below libopus and lame; a custom
