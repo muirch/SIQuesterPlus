@@ -9,26 +9,85 @@ import {
   MEDIA_COLLECTIONS,
   type MediaCollection,
 } from '@siquesterplus/core';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useEditor } from '../state/store.js';
 import { formatBytes } from '../util/format.js';
 import { countMediaUsage } from '../util/usage.js';
+import { ImageEditorDialog } from './media/ImageEditorDialog.js';
+import { OptimizeDialog } from './media/OptimizeDialog.js';
+import { TrimDialog } from './media/TrimDialog.js';
+
+/** Which media dialog is open. */
+type MediaDialog =
+  | { kind: 'image'; name: string }
+  | { kind: 'trim'; collection: 'Audio' | 'Video'; name: string }
+  | { kind: 'optimize' }
+  | null;
 
 export function MediaPanel() {
   const { t } = useTranslation();
   const doc = useEditor((s) => s.doc);
+  const [dialog, setDialog] = useState<MediaDialog>(null);
   if (doc === null) return null;
 
   const usage = countMediaUsage(doc.package);
 
   return (
     <div className="editor">
-      <h2>{t('media.heading')}</h2>
+      <div className="mb-2 flex items-center justify-between">
+        <h2>{t('media.heading')}</h2>
+        <button
+          type="button"
+          className="ghost-button"
+          onClick={() => {
+            setDialog({ kind: 'optimize' });
+          }}
+        >
+          {t('media.optimizeAction')}
+        </button>
+      </div>
       {MEDIA_COLLECTIONS.map((collection) => (
-        <CollectionSection key={collection} collection={collection} usage={usage} />
+        <CollectionSection
+          key={collection}
+          collection={collection}
+          usage={usage}
+          onEdit={(name) => {
+            if (collection === 'Images') {
+              setDialog({ kind: 'image', name });
+            } else if (collection === 'Audio' || collection === 'Video') {
+              setDialog({ kind: 'trim', collection, name });
+            }
+          }}
+        />
       ))}
+      {dialog?.kind === 'image' && (
+        <ImageEditorDialog
+          key={dialog.name}
+          name={dialog.name}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      )}
+      {dialog?.kind === 'trim' && (
+        <TrimDialog
+          key={`${dialog.collection}/${dialog.name}`}
+          collection={dialog.collection}
+          name={dialog.name}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      )}
+      {dialog?.kind === 'optimize' && (
+        <OptimizeDialog
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -36,9 +95,11 @@ export function MediaPanel() {
 function CollectionSection({
   collection,
   usage,
+  onEdit,
 }: {
   collection: MediaCollection;
   usage: Map<string, number>;
+  onEdit: (name: string) => void;
 }) {
   const { t } = useTranslation();
   const doc = useEditor((s) => s.doc);
@@ -108,6 +169,18 @@ function CollectionSection({
                     )}
                   </td>
                   <td className="py-1 text-right whitespace-nowrap">
+                    {collection !== 'Html' && (
+                      <button
+                        type="button"
+                        className="icon-button"
+                        title={collection === 'Images' ? t('media.edit') : t('media.trim')}
+                        onClick={() => {
+                          onEdit(name);
+                        }}
+                      >
+                        ✂
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="icon-button"

@@ -8,15 +8,21 @@ off as they ship.
 
 - [ ] **Inline media preview** — play video/audio and view images directly in the
       editor (the original cannot even preview video). Waveform for audio
-      (wavesurfer.js), thumbnail strips for video.
-- [ ] **Image editing** — crop, rotate, resize, and compress to quality limits
-      (canvas-based; output webp/avif/jpeg). One click "fit to 1 MB quality cap".
+      (wavesurfer.js), thumbnail strips for video. _(M4 ships preview inside the
+      edit dialogs — image preview while cropping, waveform + video playback while
+      trimming; a general preview pane arrives with M5)_
+- [x] **Image editing** — crop, rotate, resize, and compress to quality limits
+      (canvas-based; output webp/jpeg — avif is read-only, browsers don't encode
+      it). One click "fit to 1 MB quality cap". **[M4]**
 - [ ] **Audio trim** — select start/end on a waveform, fade in/out, normalize
       loudness; transcode to mp3/opus (ffmpeg.wasm in browser, native ffmpeg in CLI).
-- [ ] **Video trim & transcode** — timeline trim, resolution capping, transcode to
+      _(M4: waveform trim + opus transcode shipped; fade/normalize pending)_
+- [x] **Video trim & transcode** — timeline trim, resolution capping, transcode to
       mp4 (h264/aac) within the 10 MB quality cap; burn-in subtitles (stretch).
-- [ ] **One-click "Optimize package"** — batch-convert all media to fit quality
+      **[M4]** _(subtitle burn-in still stretch)_
+- [x] **One-click "Optimize package"** — batch-convert all media to fit quality
       limits, report size savings, never touching originals outside the package.
+      **[M2 CLI / M4 web]**
 - [ ] **Paste/drag anything** — paste images from clipboard, drag files from the OS,
       drag a YouTube/URL to create a linked item (with a "download into package"
       offer where licensing allows).

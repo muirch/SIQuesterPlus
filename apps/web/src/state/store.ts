@@ -11,6 +11,7 @@ import {
   addFile,
   removeFile,
   renameFile,
+  updateMediaReferences,
   type MediaCollection,
   type SiqDocument,
   type SiqPackage,
@@ -41,6 +42,15 @@ interface EditState {
 const HISTORY_LIMIT = 100;
 const AUTOSAVE_DELAY_MS = 600;
 
+/** Replaces `oldName`'s bytes with `data` (under `newName` when transcoding changed the extension). */
+export interface MediaReplacement {
+  collection: MediaCollection;
+  oldName: string;
+  newName: string;
+  /** Must be a Blob: the autosave layer persists overlay files as blobs. */
+  data: Blob;
+}
+
 export interface EditorState {
   doc: SiqDocument | null;
   selection: Selection;
@@ -66,6 +76,7 @@ export interface EditorState {
   addMediaFile: (collection: MediaCollection, name: string, data: Blob) => void;
   removeMediaFile: (collection: MediaCollection, name: string) => void;
   renameMediaFile: (collection: MediaCollection, oldName: string, newName: string) => void;
+  replaceMediaFiles: (replacements: readonly MediaReplacement[]) => void;
 
   // history
   undo: () => void;
@@ -286,6 +297,35 @@ export const useEditor = create<EditorState>((set, get) => {
       get().editMedia((doc) => {
         renameFile(doc, collection, oldName, newName);
       });
+    },
+
+    // One history entry for the whole batch: the model (rewritten references)
+    // and the overlay (replaced bytes) must move together through undo/redo.
+    replaceMediaFiles(replacements) {
+      const doc = get().doc;
+      if (doc === null || replacements.length === 0) return;
+      const pkg = structuredClone(doc.package);
+      const overlay = structuredClone(doc.overlay);
+      const fileHashes = structuredClone(doc.fileHashes);
+      const temp: SiqDocument = {
+        package: pkg,
+        fileHashes,
+        container: doc.container,
+        overlay,
+        consumedEntries: doc.consumedEntries,
+      };
+      for (const { collection, oldName, newName, data } of replacements) {
+        removeFile(temp, collection, oldName);
+        addFile(temp, collection, newName, data);
+        if (newName !== oldName) {
+          updateMediaReferences(pkg, collection, oldName, newName);
+        }
+      }
+      commit({ package: pkg, fileHashes, overlay, consumedEntries: doc.consumedEntries });
+      const state = get();
+      if (state.doc !== null) {
+        void saveMedia(state.doc);
+      }
     },
 
     undo() {

@@ -3,7 +3,10 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM"],
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "src",
+    // explicit: nothing in src/ references vitest's config types, which is
+    // what pulls @types/node into the dev tsconfig's program
+    "types": ["node"]
   },
   "include": ["src"]
 }
