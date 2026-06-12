@@ -16,9 +16,13 @@ import { useEditor } from '../state/store.js';
 import { formatBytes } from '../util/format.js';
 import { countMediaUsage } from '../util/usage.js';
 import { ImageEditorDialog } from './media/ImageEditorDialog.js';
+import { TrimDialog } from './media/TrimDialog.js';
 
 /** Which per-file editor dialog is open. */
-type MediaDialog = { kind: 'image'; name: string } | null;
+type MediaDialog =
+  | { kind: 'image'; name: string }
+  | { kind: 'trim'; collection: 'Audio' | 'Video'; name: string }
+  | null;
 
 export function MediaPanel() {
   const { t } = useTranslation();
@@ -37,13 +41,27 @@ export function MediaPanel() {
           collection={collection}
           usage={usage}
           onEdit={(name) => {
-            if (collection === 'Images') setDialog({ kind: 'image', name });
+            if (collection === 'Images') {
+              setDialog({ kind: 'image', name });
+            } else if (collection === 'Audio' || collection === 'Video') {
+              setDialog({ kind: 'trim', collection, name });
+            }
           }}
         />
       ))}
       {dialog?.kind === 'image' && (
         <ImageEditorDialog
           key={dialog.name}
+          name={dialog.name}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      )}
+      {dialog?.kind === 'trim' && (
+        <TrimDialog
+          key={`${dialog.collection}/${dialog.name}`}
+          collection={dialog.collection}
           name={dialog.name}
           onClose={() => {
             setDialog(null);
@@ -131,11 +149,11 @@ function CollectionSection({
                     )}
                   </td>
                   <td className="py-1 text-right whitespace-nowrap">
-                    {collection === 'Images' && (
+                    {collection !== 'Html' && (
                       <button
                         type="button"
                         className="icon-button"
-                        title={t('media.edit')}
+                        title={collection === 'Images' ? t('media.edit') : t('media.trim')}
                         onClick={() => {
                           onEdit(name);
                         }}
