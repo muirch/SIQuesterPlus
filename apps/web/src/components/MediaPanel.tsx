@@ -9,16 +9,21 @@ import {
   MEDIA_COLLECTIONS,
   type MediaCollection,
 } from '@siquesterplus/core';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useEditor } from '../state/store.js';
 import { formatBytes } from '../util/format.js';
 import { countMediaUsage } from '../util/usage.js';
+import { ImageEditorDialog } from './media/ImageEditorDialog.js';
+
+/** Which per-file editor dialog is open. */
+type MediaDialog = { kind: 'image'; name: string } | null;
 
 export function MediaPanel() {
   const { t } = useTranslation();
   const doc = useEditor((s) => s.doc);
+  const [dialog, setDialog] = useState<MediaDialog>(null);
   if (doc === null) return null;
 
   const usage = countMediaUsage(doc.package);
@@ -27,8 +32,24 @@ export function MediaPanel() {
     <div className="editor">
       <h2>{t('media.heading')}</h2>
       {MEDIA_COLLECTIONS.map((collection) => (
-        <CollectionSection key={collection} collection={collection} usage={usage} />
+        <CollectionSection
+          key={collection}
+          collection={collection}
+          usage={usage}
+          onEdit={(name) => {
+            if (collection === 'Images') setDialog({ kind: 'image', name });
+          }}
+        />
       ))}
+      {dialog?.kind === 'image' && (
+        <ImageEditorDialog
+          key={dialog.name}
+          name={dialog.name}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -36,9 +57,11 @@ export function MediaPanel() {
 function CollectionSection({
   collection,
   usage,
+  onEdit,
 }: {
   collection: MediaCollection;
   usage: Map<string, number>;
+  onEdit: (name: string) => void;
 }) {
   const { t } = useTranslation();
   const doc = useEditor((s) => s.doc);
@@ -108,6 +131,18 @@ function CollectionSection({
                     )}
                   </td>
                   <td className="py-1 text-right whitespace-nowrap">
+                    {collection === 'Images' && (
+                      <button
+                        type="button"
+                        className="icon-button"
+                        title={t('media.edit')}
+                        onClick={() => {
+                          onEdit(name);
+                        }}
+                      >
+                        ✂
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="icon-button"
